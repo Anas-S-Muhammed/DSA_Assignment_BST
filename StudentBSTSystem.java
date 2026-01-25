@@ -31,7 +31,7 @@ class StudentBST {
 
     private Node insertRec(Node current, String name, String matric, double cgpa) {
         if (current == null) {
-            System.out.println("Insert: " + matric + " (" + name + ", CGPA " + cgpa + ")");
+            System.out.println("Insert: " + matric + " (" + name + ", CGPA " + String.format("%.2f", cgpa) + ")");
             return new Node(name, matric, cgpa);
         }
 
@@ -60,23 +60,27 @@ class StudentBST {
         return searchRec(current.right, matric);
     }
 
-    // *** ADDED (Member 2): search demo with printed result ***
+    // Search with formatted output (Item 11: Multi-line format)
     public void searchAndPrint(String matric) {
         Node result = search(matric);
+        System.out.println("Search Matric Number: " + matric);
         if (result != null) {
-            System.out.println("Search " + matric + " -> FOUND: "
-                    + result.name + " (CGPA " + result.cgpa + ")");
+            System.out.println("Result: FOUND");
+            System.out.println("Name: " + result.name);
+            System.out.println("CGPA: " + String.format("%.2f", result.cgpa));
         } else {
-            System.out.println("Search " + matric + " -> NOT FOUND");
+            System.out.println("Result: NOT FOUND");
         }
     }
 
     /* ---------- DELETE ---------- */
-    public void delete(String matric) {
-        root = deleteRec(root, matric);
+    public boolean delete(String matric) {  // Item 1: Return boolean
+        int[] deleted = {0};
+        root = deleteRec(root, matric, deleted);
+        return deleted[0] == 1;
     }
 
-    private Node deleteRec(Node current, String matric) {
+    private Node deleteRec(Node current, String matric, int[] deleted) {
         if (current == null) {
             System.out.println("Delete failed. Matric not found: " + matric);
             return null;
@@ -85,10 +89,13 @@ class StudentBST {
         int cmp = matric.compareTo(current.matric);
 
         if (cmp < 0)
-            current.left = deleteRec(current.left, matric);
+            current.left = deleteRec(current.left, matric, deleted);
         else if (cmp > 0)
-            current.right = deleteRec(current.right, matric);
+            current.right = deleteRec(current.right, matric, deleted);
         else {
+            deleted[0] = 1;
+            System.out.println("Delete: " + matric + " (" + current.name + ") SUCCESS");
+            
             // Case 1: Leaf
             if (current.left == null && current.right == null)
                 return null;
@@ -98,22 +105,21 @@ class StudentBST {
             if (current.right == null) return current.left;
 
             // Case 3: Two children
-            Node successor = minNode(current.right);
+            Node successor = getMinNodeHelper(current.right);
             current.matric = successor.matric;
             current.name = successor.name;
             current.cgpa = successor.cgpa;
-            current.right = deleteRec(current.right, successor.matric);
+            current.right = deleteRec(current.right, successor.matric, deleted);
         }
         return current;
     }
 
-    // *** ADDED (Member 2): wrapper that labels 0 / 1 / 2 children cases ***
+    // Delete with case info
     public void deleteWithCaseInfo(String matric) {
         Node target = search(matric);
 
         if (target == null) {
             System.out.println("Delete " + matric + " -> node not found (no case)");
-            // call original delete for consistency
             delete(matric);
             return;
         }
@@ -130,7 +136,6 @@ class StudentBST {
             System.out.println("Delete " + matric + " -> CASE 2 (node with 2 children)");
         }
 
-        // use original delete logic
         delete(matric);
     }
 
@@ -138,14 +143,72 @@ class StudentBST {
        Traversals
        ========================= */
     public void inorder() {
+        System.out.println("--- In-order Traversal ---");
+        if (root == null) {
+            System.out.println("(Tree is empty)");
+            return;
+        }
         inorderRec(root);
     }
 
     private void inorderRec(Node current) {
         if (current != null) {
             inorderRec(current.left);
-            System.out.println(current.matric + " (" + current.name + ", CGPA " + current.cgpa + ")");
+            System.out.println(current.matric + " (" + current.name + ", CGPA " + String.format("%.2f", current.cgpa) + ")");
             inorderRec(current.right);
+        }
+    }
+
+    // Item 2: Preorder Traversal
+    public void preorder() {
+        System.out.println("--- Pre-order Traversal ---");
+        if (root == null) {
+            System.out.println("(Tree is empty)");
+            return;
+        }
+        preorderRec(root);
+    }
+
+    private void preorderRec(Node current) {
+        if (current != null) {
+            System.out.println(current.matric + " (" + current.name + ", CGPA " + String.format("%.2f", current.cgpa) + ")");
+            preorderRec(current.left);
+            preorderRec(current.right);
+        }
+    }
+
+    // Item 3: Postorder Traversal
+    public void postorder() {
+        System.out.println("--- Post-order Traversal ---");
+        if (root == null) {
+            System.out.println("(Tree is empty)");
+            return;
+        }
+        postorderRec(root);
+    }
+
+    private void postorderRec(Node current) {
+        if (current != null) {
+            postorderRec(current.left);
+            postorderRec(current.right);
+            System.out.println(current.matric + " (" + current.name + ", CGPA " + String.format("%.2f", current.cgpa) + ")");
+        }
+    }
+
+    // Item 4: Levelorder Traversal
+    public void levelorder() {
+        System.out.println("--- Level-order Traversal ---");
+        if (root == null) {
+            System.out.println("(Tree is empty)");
+            return;
+        }
+        Queue<Node> q = new LinkedList<>();
+        q.add(root);
+        while (!q.isEmpty()) {
+            Node curr = q.poll();
+            System.out.println(curr.matric + " (" + curr.name + ", CGPA " + String.format("%.2f", curr.cgpa) + ")");
+            if (curr.left != null) q.add(curr.left);
+            if (curr.right != null) q.add(curr.right);
         }
     }
 
@@ -164,14 +227,58 @@ class StudentBST {
     }
 
     /* ---------- Utilities ---------- */
-    private Node minNode(Node node) {
+    private Node getMinNodeHelper(Node node) {
         while (node.left != null)
             node = node.left;
         return node;
     }
 
+    // Item 5: height() public method
+    public int height() {
+        return heightRec(root);
+    }
+
+    private int heightRec(Node current) {
+        if (current == null) return -1;
+        return 1 + Math.max(heightRec(current.left), heightRec(current.right));
+    }
+
+    // Item 6: countNodes() public method
+    public int countNodes() {
+        return countRec(root);
+    }
+
+    private int countRec(Node current) {
+        if (current == null) return 0;
+        return 1 + countRec(current.left) + countRec(current.right);
+    }
+
+    // Item 7: getMinNode() public method
+    public Node getMinNode() {
+        if (root == null) return null;
+        return getMinNodeHelper(root);
+    }
+
+    // Item 8: getMaxNode() public method
+    public Node getMaxNode() {
+        if (root == null) return null;
+        Node current = root;
+        while (current.right != null)
+            current = current.right;
+        return current;
+    }
+
+    public boolean isEmpty() {
+        return root == null;
+    }
+
     /* ---------- BST DIAGRAM ---------- */
     public void printTree() {
+        System.out.println("=== BST Diagram ===");
+        if (root == null) {
+            System.out.println("(Tree is empty)");
+            return;
+        }
         printTreeRec(root, "", true);
     }
 
@@ -179,7 +286,7 @@ class StudentBST {
         if (node == null) return;
 
         System.out.println(prefix + (isTail ? "└── " : "├── ")
-                + node.matric + " (" + node.name + ", " + node.cgpa + ")");
+                + node.matric + " (" + node.name + ", " + String.format("%.2f", node.cgpa) + ")");
 
         if (node.left != null || node.right != null) {
             if (node.right != null)
@@ -254,11 +361,15 @@ public class StudentBSTSystem {
     public static void main(String[] args) {
 
         /* =========================
-           TEST CASE 1: FUNCTIONAL
+           TEST CASE 1: FUNCTIONAL TESTING (Item 9)
            ========================= */
+        System.out.println("\n" + "=".repeat(70));
+        System.out.println("TEST CASE 1: FUNCTIONAL TESTING");
+        System.out.println("=".repeat(70) + "\n");
+
         StudentBST bst = new StudentBST();
 
-        System.out.println("\n=== Insert Students ===");
+        System.out.println("=== Insert Students ===");
         bst.insert("Ali", "AIU105", 3.45);
         bst.insert("Aisyah", "AIU101", 3.20);
         bst.insert("Daniel", "AIU110", 3.80);
@@ -274,21 +385,31 @@ public class StudentBSTSystem {
         bst.insert("Kamal", "AIU106", 3.25);
         bst.insert("Lina", "AIU113", 3.70);
         bst.insert("Mira", "AIU114", 3.15);
+        bst.insert("Zuri", "AIU114", 3.15);
 
-        System.out.println("\n=== BST Diagram ===");
+        System.out.println("\n15 students inserted successfully.\n");
+
         bst.printTree();
 
-        System.out.println("\n=== Inorder Traversal ===");
+        System.out.println("\n=== In-order Traversal (Sorted by ID_Number) ===");
         bst.inorder();
 
-        System.out.println("\n=== Search Test ===");
-        searchTest(bst, "AIU103");
-        searchTest(bst, "AIU999");
+        System.out.println("\n=== BST Search (by Matric Number) ===");
+        bst.searchAndPrint("AIU103");
+        System.out.println();
+        bst.searchAndPrint("AIU999");
 
-        System.out.println("\n=== Delete Tests ===");
-        bst.delete("AIU114"); // leaf
-        bst.delete("AIU120"); // one child
-        bst.delete("AIU105"); // two children
+        System.out.println("\n=== Delete Test Cases ===");
+        System.out.println("--- Deleting leaf (AIU114) ---");
+        bst.delete("AIU114");
+        
+        System.out.println("\n--- Deleting node with one child (AIU120) ---");
+        bst.delete("AIU120");
+        
+        System.out.println("\n--- Deleting node with two children (AIU105) ---");
+        bst.delete("AIU105");
+
+        System.out.println("\n=== In-order Traversal After Deletions ===");
         bst.inorder();
 
         /* =========================
@@ -299,106 +420,193 @@ public class StudentBSTSystem {
         System.out.println("\n=== Linear Search (CGPA >= 3.50) ===");
         for (Node n : list)
             if (n.cgpa >= 3.50)
-                System.out.println(n.matric + " (" + n.name + ", " + n.cgpa + ")");
+                System.out.println(n.matric + " (" + n.name + ", " + String.format("%.2f", n.cgpa) + ")");
 
-        System.out.println("\n=== Merge Sort (By Name) ===");
+        // Item 12: Sorting output with complete info
+        System.out.println("\n=== Merge Sort (by Name A-Z) ===");
         Sorting.mergeSort(list);
-        list.forEach(n -> System.out.println(n.name + " (" + n.matric + ")"));
+        for (Node n : list)
+            System.out.println(n.name + " (" + n.matric + ", " + String.format("%.2f", n.cgpa) + ")");
 
-        System.out.println("\n=== Quick Sort (By CGPA Desc) ===");
+        System.out.println("\n=== Quick Sort (by CGPA, Descending) ===");
         Sorting.quickSort(list, 0, list.size() - 1);
-        list.forEach(n -> System.out.println(n.name + " " + n.cgpa));
+        for (Node n : list)
+            System.out.println(n.name + " (" + n.matric + ", " + String.format("%.2f", n.cgpa) + ")");
 
         /* =========================
-           TEST CASE 2: EDGE CASES
+           TEST CASE 2: EDGE CASES (Item 9)
            ========================= */
-        System.out.println("\n=== TEST CASE 2: EDGE CASES ===");
+        System.out.println("\n" + "=".repeat(70));
+        System.out.println("TEST CASE 2: EDGE CASES");
+        System.out.println("=".repeat(70) + "\n");
+
         StudentBST edgeBST = new StudentBST();
+
+        System.out.println("--- Edge Case 1: Delete on empty tree ---");
         edgeBST.delete("AIU999");
+
+        // Item 14: Edge case statistics
+        System.out.println("\n--- Edge Case 2: Operations on empty tree ---");
+        System.out.println("Is tree empty? " + edgeBST.isEmpty());
+        System.out.println("Count nodes: " + edgeBST.countNodes());
+        System.out.println("Height: " + edgeBST.height());
+        edgeBST.inorder();
+
+        System.out.println("\n--- Edge Case 3: Single node tree ---");
         edgeBST.insert("Test", "AIU200", 3.0);
-        edgeBST.insert("Test", "AIU200", 3.0);
+        edgeBST.printTree();
         edgeBST.delete("AIU200");
+        System.out.println("After deletion, is empty? " + edgeBST.isEmpty());
+
+        System.out.println("\n--- Edge Case 4: Duplicate matric insertion ---");
+        edgeBST.insert("Test", "AIU200", 3.0);
+        edgeBST.insert("Test", "AIU200", 3.0);
+
+        System.out.println("\n--- Edge Case 5: Delete non-existing matric ---");
+        edgeBST.delete("AIU999");
 
         /* =========================
-           TEST CASE 3: PERFORMANCE
+           ALL TRAVERSAL TYPES
            ========================= */
+        System.out.println("\n" + "=".repeat(70));
+        System.out.println("ALL TRAVERSAL TYPES");
+        System.out.println("=".repeat(70) + "\n");
+
+        bst.inorder();
+        System.out.println();
+        bst.preorder();
+        System.out.println();
+        bst.postorder();
+        System.out.println();
+        bst.levelorder();
+
+        /* =========================
+           UTILITY METHODS & STATISTICS (Item 13)
+           ========================= */
+        System.out.println("\n" + "=".repeat(70));
+        System.out.println("UTILITY METHODS & STATISTICS");
+        System.out.println("=".repeat(70) + "\n");
+
+        System.out.println("Tree Statistics:");
+        System.out.println("  Height: " + bst.height());
+        System.out.println("  Total Nodes: " + bst.countNodes());
+        System.out.println("  Is Empty: " + bst.isEmpty());
+
+        Node minNode = bst.getMinNode();
+        Node maxNode = bst.getMaxNode();
+        
+        if (minNode != null) {
+            System.out.println("  Min Node (smallest matric): " + minNode.matric + " (" + minNode.name + ")");
+        }
+        if (maxNode != null) {
+            System.out.println("  Max Node (largest matric): " + maxNode.matric + " (" + maxNode.name + ")");
+        }
+
+        /* =========================
+           TEST CASE 3: PERFORMANCE EVALUATION (Item 9 & 10)
+           ========================= */
+        System.out.println("\n" + "=".repeat(70));
+        System.out.println("TEST CASE 3: PERFORMANCE EVALUATION (n=1000)");
+        System.out.println("=".repeat(70) + "\n");
+
         performanceTest();
 
         /* =========================
            CSV GENERATION
            ========================= */
+        System.out.println("\n" + "=".repeat(70));
         generateCSV("students.csv", 20);
+        System.out.println("=".repeat(70) + "\n");
 
         /* ====================================================
-           *** ADDED: CLEAR DEMO FOR MEMBER 1 & 2 RESPONSIBILITIES
+           DEMO FOR MEMBER 1 & 2 RESPONSIBILITIES
            ==================================================== */
 
         System.out.println("\n=== MEMBER 1 DEMO: DUPLICATE HANDLING ===");
-        bst.insert("Ali-duplicate", "AIU105", 4.00); // should be rejected
+        bst.insert("Ali-duplicate", "AIU105", 4.00);
 
         System.out.println("\n=== MEMBER 2 DEMO: SEARCH OPERATION ===");
-        bst.searchAndPrint("AIU103"); // existing matric
-        bst.searchAndPrint("AIU999"); // non-existing
+        bst.searchAndPrint("AIU103");
+        System.out.println();
+        bst.searchAndPrint("AIU999");
 
         System.out.println("\n=== MEMBER 2 DEMO: DELETE CASES (0, 1, 2 CHILDREN) ===");
         StudentBST demoBST = new StudentBST();
-        // Build a small tree:
-        //          M10
-        //         /   \
-        //      M05    M20
-        //            /   \
-        //          M15   M25
         demoBST.insert("Root", "M10", 3.00);
         demoBST.insert("LeftLeaf", "M05", 3.10);
         demoBST.insert("RightInternal", "M20", 3.20);
         demoBST.insert("RightLeftLeaf", "M15", 3.30);
         demoBST.insert("RightRightLeaf", "M25", 3.40);
 
-        // Case 0: leaf
         demoBST.deleteWithCaseInfo("M15");
-        // Case 1: node with one child
         demoBST.deleteWithCaseInfo("M20");
-        // Case 2: node with two children (root still has left and right)
         demoBST.deleteWithCaseInfo("M10");
     }
 
     private static void searchTest(StudentBST bst, String id) {
         Node result = bst.search(id);
         if (result != null)
-            System.out.println("FOUND: " + result.name + " " + result.cgpa);
+            System.out.println("FOUND: " + result.name + " " + String.format("%.2f", result.cgpa));
         else
             System.out.println("NOT FOUND: " + id);
     }
 
+    // Item 10: Performance test with proper formatting and Item 15: Randomized insertion
     private static void performanceTest() {
         StudentBST bst = new StudentBST();
         Random r = new Random();
         int n = 1000;
 
-        long start, end;
+        System.out.println("Performing operations with n = " + n + " nodes...\n");
 
+        // Item 15: Randomize insertion order
+        List<Integer> ids = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            ids.add(i);
+        }
+        Collections.shuffle(ids);
+
+        // INSERT TEST
+        long start = System.nanoTime();
+        for (int i : ids)
+            bst.insert("S" + i, "ID" + String.format("%04d", i), 2.0 + r.nextDouble() * 2.0);
+        long end = System.nanoTime();
+        double insertTime = (end - start) / 1_000_000.0;
+        System.out.printf("1. Insert %d nodes: %.2f ms (avg per node: %.4f ms)\n", n, insertTime, insertTime/n);
+
+        // SEARCH TEST
         start = System.nanoTime();
-        for (int i = 0; i < n; i++)
-            bst.insert("S" + i, "ID" + i, r.nextDouble() * 4);
+        int foundCount = 0;
+        for (int i = 0; i < 100; i++) {
+            if (bst.search("ID" + String.format("%04d", r.nextInt(n))) != null)
+                foundCount++;
+        }
         end = System.nanoTime();
-        System.out.println("\nInsert time: " + (end - start) + " ns");
+        double searchTime = (end - start) / 1_000_000.0;
+        System.out.printf("2. Search 100 random keys: %.2f ms (found: %d, avg per search: %.4f ms)\n", 
+            searchTime, foundCount, searchTime/100);
 
+        // DELETE TEST
         start = System.nanoTime();
-        for (int i = 0; i < 100; i++)
-            bst.search("ID" + r.nextInt(n));
+        int deletedCount = 0;
+        for (int i = 0; i < 100; i++) {
+            if (bst.delete("ID" + String.format("%04d", i)))
+                deletedCount++;
+        }
         end = System.nanoTime();
-        System.out.println("Search time: " + (end - start) + " ns");
+        double deleteTime = (end - start) / 1_000_000.0;
+        System.out.printf("3. Delete 100 sequential keys: %.2f ms (deleted: %d)\n", deleteTime, deletedCount);
 
-        start = System.nanoTime();
-        for (int i = 0; i < 100; i++)
-            bst.delete("ID" + r.nextInt(n));
-        end = System.nanoTime();
-        System.out.println("Delete time: " + (end - start) + " ns");
-
+        // TRAVERSAL TEST
         start = System.nanoTime();
         bst.inorder();
         end = System.nanoTime();
-        System.out.println("Inorder time: " + (end - start) + " ns");
+        double traversalTime = (end - start) / 1_000_000.0;
+        System.out.printf("4. Inorder traversal: %.2f ms\n", traversalTime);
+
+        System.out.println("\nFinal Tree State:");
+        System.out.println("  Remaining nodes: " + bst.countNodes());
+        System.out.println("  Tree height: " + bst.height());
     }
 
     private static void generateCSV(String filename, int n) {
@@ -412,7 +620,7 @@ public class StudentBSTSystem {
                         + String.format("%.2f", 2.5 + r.nextDouble() * 1.5));
             }
             pw.close();
-            System.out.println("\nCSV generated: " + filename);
+            System.out.println("CSV file generated: " + filename + " (" + n + " records)");
         } catch (Exception e) {
             System.out.println("CSV error");
         }
