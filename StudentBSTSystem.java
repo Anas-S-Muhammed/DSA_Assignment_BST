@@ -622,7 +622,7 @@ public class StudentBSTSystem {
             pw.close();
             System.out.println("CSV file generated: " + filename + " (" + n + " records)");
         } catch (Exception e) {
-            System.out.println("CSV errorr");
+            System.out.println("CSV error");
         }
     }
 }
